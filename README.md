@@ -1,2 +1,2 @@
 # SnapNest Video Engine
-Standalone public promotional rendering engine. No private client code, records or credentials. Only approved public-facing assets and synthetic demonstrations.
+Standalone public promotional renderer. Remotion, Playwright and Kokoro. Only approved public-facing promotional assets; no private client application source, credentials or customer data. Use illustrative workflows and public page captures. Download encoded videos from GitHub Actions artifacts. No automated social publication.

@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {scenes,totalFrames,voiceOptions} from './plan.mjs';
+test('30 second benchmark has five distinct story beats',()=>{assert.equal(totalFrames,900);assert.equal(new Set(scenes.map(s=>s.id)).size,5);assert.ok(scenes.every(s=>s.voice.split(' ').length/s.seconds<3));assert.equal(voiceOptions.caribbean,'uploaded');});
