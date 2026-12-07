@@ -1,0 +1,67 @@
+name: Render Laundry Loop benchmark
+on:
+  workflow_dispatch:
+    inputs:
+      voice:
+        description: Neural narration profile
+        type: choice
+        options: [female, male]
+        default: female
+permissions:
+  contents: read
+concurrency:
+  group: snapnest-marketing-benchmark
+  cancel-in-progress: true
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: marketing-render
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install render dependencies
+        run: npm install --no-audit --no-fund
+      - name: Verify scene timing
+        run: npm test
+      - name: Install browser and audio dependencies
+        run: |
+          npx playwright install --with-deps chromium
+          sudo apt-get update
+          sudo apt-get install -y espeak-ng ffmpeg
+      - name: Capture public website elements
+        run: npm run capture
+      - name: Write voice script
+        run: node --input-type=module -e "import {scenes} from './plan.mjs';import {writeFileSync} from 'node:fs';writeFileSync('public/plan.json',JSON.stringify(scenes))"
+      - name: Install neural voice engine
+        run: |
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install kokoro==0.9.4 soundfile numpy
+      - name: Generate narration and original music
+        env:
+          VOICE: ${{ inputs.voice || 'female' }}
+        run: |
+          python voice.py --voice "$VOICE"
+          python music.py
+      - name: Render 1080p film
+        run: npm run render
+      - name: Check encoded video and sound
+        run: |
+          ffprobe -v error -show_streams -show_format -of json out/laundry-loop-benchmark.mp4 > out/ffprobe.json
+          python -c "import json; d=json.load(open('out/ffprobe.json')); v=next(s for s in d['streams'] if s['codec_type']=='video'); assert (v['width'],v['height'])==(1080,1920); assert any(s['codec_type']=='audio' for s in d['streams']); assert 29.9 <= float(d['format']['duration']) <= 30.2"
+          ffmpeg -v error -ss 12 -i out/laundry-loop-benchmark.mp4 -frames:v 1 out/review-frame.jpg
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: laundry-loop-benchmark
+          path: |
+            marketing-render/out/
+            marketing-render/public/manifest.json
+          retention-days: 7

@@ -12,11 +12,11 @@ voice={"female":"af_heart","male":"am_michael","bright":"af_bella"}[args.voice]
 pipeline=KPipeline(lang_code="a",repo_id="hexgrad/Kokoro-82M")
 parts=[]
 for s in plan:
-    generated=[np.asarray(audio,dtype=np.float32) for _,_,audio in pipeline(s["voice"],voice=voice,speed=float(s.get("speed",1.0)))]
+    generated=[np.asarray(audio,dtype=np.float32) for _,_,audio in pipeline(s.get("spoken",s["voice"]),voice=voice,speed=float(s.get("speed",1.0)))]
     if not generated: raise RuntimeError("Empty generated narration: "+s["id"])
     audio=np.concatenate(generated)
     target=int(s["seconds"]*rate)
-    lead=int((.08 if args.voice=="bright" else .22)*rate)
+    lead=int(float(s.get("lead",.22))*rate)
     available=target-lead-int(.18*rate)
     if len(audio)>available:
         sf.write("public/temp-voice.wav",audio,rate)

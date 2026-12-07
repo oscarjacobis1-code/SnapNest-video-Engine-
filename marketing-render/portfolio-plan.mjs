@@ -1,14 +1,9 @@
 export const fps=30;
 export const scenes=[
-{id:"hook",seconds:4,tag:"BUSINESS OWNERS",headline:"Look good.\nWork smarter.",voice:"Hey, business owners! Ready to work smarter?",speed:1.09,caption:"Ready to work smarter?"},
-{id:"laundry",seconds:6,tag:"01 / SERVICE BUSINESSES",headline:"Orders?\nSorted.",voice:"From online orders to live status updates. Meet The Laundry Loop.",speed:1.06,caption:"Ordering and order tracking."},
-{id:"rental",seconds:6,tag:"02 / CAR RENTALS",headline:"Find it.\nEnquire.",voice:"Car rentals? Let customers browse vehicles and send an inquiry.",speed:1.08,caption:"Browse vehicles. Send an inquiry."},
-{id:"fashion",seconds:7,tag:"03 / RETAIL",headline:"Your shop.\nOnline.",voice:"And for retail? Showcase your products with a digital storefront. Just like Gail's Fashion.",speed:1.06,caption:"Give your products a digital storefront."},
-{id:"close",seconds:7,tag:"BUILT AROUND YOUR BUSINESS",headline:"Your next move?\nSnapNest.",voice:"Different businesses. One digital partner. Talk to SnapNest about your next project!",speed:1.04,caption:"Talk to SnapNest about your next project."}
-];
-export const totalFrames=scenes.reduce((a,s)=>a+s.seconds*fps,0);
-export const projects=[
-{id:"laundry",name:"The Laundry Loop",url:"https://thelaundryloop.net/",fallback:"laundry-loop.webp"},
-{id:"rental",name:"Judge Sheshe Car Rental",url:"https://judgeshesherentals.netlify.app/",fallback:"judge-sheshe.webp"},
-{id:"fashion",name:"Gail's Fashion",url:"https://gailsfashion.netlify.app/",fallback:"gails-fashion.webp"}
-];
+{id:"hook",seconds:4,tag:"FOR BUSINESS OWNERS",headline:"Nice website.\nBut does it work?",voice:"Your website looks good. But does it work?",speed:1.03,lead:.08,caption:"Your website looks good. But does it work?"},
+{id:"laundry",seconds:9,tag:"01 / THE LAUNDRY LOOP",headline:"Order. Track.\nStay updated.",voice:"Take an order online. Then let customers track its progress, from received to ready.",speed:1.02,lead:.13,caption:"Online orders. Customer order tracking."},
+{id:"rental",seconds:6,tag:"02 / CAR RENTALS",headline:"Choose a car.\nSend an inquiry.",voice:"For car rentals, customers can explore vehicles and send an inquiry.",speed:1.03,lead:.12,caption:"Browse vehicles. Send an inquiry."},
+{id:"fashion",seconds:6,tag:"03 / RETAIL",headline:"Browse.\nAdd to bag.",voice:"For fashion, turn browsing into shopping with a digital storefront.",speed:1.02,lead:.12,caption:"Product browsing. Shopping bag."},
+{id:"close",seconds:5,tag:"YOUR BUSINESS. YOUR NEXT MOVE.",headline:"Let's build\nsomething better.",voice:"Talk to SnapNest about your next project!",spoken:"Talk to Snap Nest about your next project!",speed:1.03,lead:.13,caption:"Talk to SnapNest about your next project."}
+];export const totalFrames=scenes.reduce((a,s)=>a+s.seconds*fps,0);
+export const projects=[{id:"laundry",name:"The Laundry Loop",url:"https://thelaundryloop.net/",fallback:"laundry-loop.webp"},{id:"rental",name:"Judge Sheshe Car Rental",url:"https://judgeshesherentals.netlify.app/",fallback:"judge-sheshe.webp"},{id:"fashion",name:"Gail's Fashion",url:"https://gailsfashion.netlify.app/",fallback:"gails-fashion.webp"}];
