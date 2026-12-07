@@ -1,0 +1,62 @@
+name: Render SnapNest flagship 45 second commercial
+on:
+  push:
+    branches: [main]
+    paths: ['marketing-render/flagship*', '.github/workflows/marketing-flagship.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: snapnest-marketing-flagship
+  cancel-in-progress: true
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: marketing-render
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install render dependencies
+        run: npm install --no-audit --no-fund
+      - name: Verify scene timing
+        run: node --test flagship.test.mjs
+      - name: Install browser and audio dependencies
+        run: |
+          npx playwright install --with-deps chromium
+          sudo apt-get update
+          sudo apt-get install -y espeak-ng ffmpeg
+      - name: Capture public website elements
+        run: node portfolio-capture.mjs
+      - name: Write voice script
+        run: node --input-type=module -e "import {scenes,events} from './flagship-plan.mjs';import {writeFileSync} from 'node:fs';writeFileSync('public/plan.json',JSON.stringify(scenes));writeFileSync('public/events.json',JSON.stringify(events))"
+      - name: Install neural voice engine
+        run: |
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install kokoro==0.9.4 soundfile numpy
+      - name: Generate narration and original music
+        run: |
+          python flagship-voice.py
+          python flagship-music.py
+      - name: Render 1080p film
+        run: node flagship-render.mjs
+      - name: Check encoded video and sound
+        run: |
+          ffprobe -v error -show_streams -show_format -of json out/snapnest-flagship-45s.mp4 > out/ffprobe.json
+          python -c "import json; d=json.load(open('out/ffprobe.json')); v=next(s for s in d['streams'] if s['codec_type']=='video'); assert (v['width'],v['height'])==(1080,1920); assert any(s['codec_type']=='audio' for s in d['streams']); assert 44.9 <= float(d['format']['duration']) <= 45.2"
+          ffmpeg -v error -ss 12 -i out/snapnest-flagship-45s.mp4 -frames:v 1 out/review-frame.jpg
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snapnest-flagship-45s
+          path: |
+            marketing-render/out/
+            marketing-render/public/manifest.json
+          retention-days: 7

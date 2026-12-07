@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {scenes,totalFrames,duration,events} from './flagship-plan.mjs';
+test('45 seconds, seven story beats, four search sequences',()=>{assert.equal(totalFrames,1350);assert.equal(duration,45);assert.equal(scenes.length,7);assert.equal(scenes.filter(s=>s.query).length,4);assert.ok(events.every(e=>e.time>=0&&e.time<duration));assert.ok(scenes.every(s=>s.voice.split(' ').length/s.seconds<=3.1));});

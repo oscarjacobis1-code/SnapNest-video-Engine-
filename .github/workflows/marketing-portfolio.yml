@@ -2,7 +2,7 @@ name: Render SnapNest portfolio commercial
 on:
   push:
     branches: [main]
-    paths: ['marketing-render/**', 'assets/**', '.github/workflows/marketing-portfolio.yml']
+    paths: ['marketing-render/portfolio*', 'assets/**', '.github/workflows/marketing-portfolio.yml']
   workflow_dispatch:
 permissions:
   contents: read
