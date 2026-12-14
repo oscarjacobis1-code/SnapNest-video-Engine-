@@ -4,9 +4,9 @@
   "type": "module",
   "scripts": {
     "capture": "node portfolio-capture.mjs",
-    "prepare": "node flagship-prepare.mjs",
     "render": "node flagship-render.mjs",
-    "test": "node --test storyboard.test.cjs"
+    "test": "node --test storyboard.test.cjs",
+    "campaign:prepare": "node flagship-prepare.mjs"
   },
   "dependencies": {
     "remotion": "4.0.539",
