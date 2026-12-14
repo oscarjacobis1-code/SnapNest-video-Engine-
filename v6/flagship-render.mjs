@@ -1,0 +1,10 @@
+import {bundle} from '@remotion/bundler';
+import {selectComposition,renderMedia} from '@remotion/renderer';
+import {readFile,mkdir,writeFile} from 'node:fs/promises';
+import path from 'node:path';
+const inputProps=JSON.parse(await readFile('public/flagship-config.json','utf8'));
+await mkdir('out',{recursive:true});
+const serveUrl=await bundle({entryPoint:path.resolve('flagship.jsx'),publicDir:path.resolve('public')});
+const composition=await selectComposition({serveUrl,id:'FlagshipV5',inputProps});
+await renderMedia({composition,serveUrl,codec:'h264',outputLocation:path.resolve('out/snapnest-flagship-v5.mp4'),inputProps,concurrency:2,crf:20});
+await writeFile('out/render-report.json',JSON.stringify({campaign:inputProps,capture:JSON.parse(await readFile('public/manifest.json','utf8')),voice:process.env.VOICE||'female',duration:inputProps.duration},null,2));

@@ -1,0 +1,9 @@
+# SnapNest creative standard
+
+Status: working baseline based on approved direction; update after review. Use one renderer and shared storyboard, not standalone slideshow generators. Preserve benchmark and source commit. Keep new changes isolated until render and human review pass.
+
+- Lead with a specific business pain or outcome; strong first 1–3 seconds and a clear final CTA. Prefer 15–30 seconds for social; retain the 45-second benchmark for comparison.
+- Cinematic motion graphics: kinetic typography, dimensional devices and UI, purposeful responsive spring motion, smooth continuity, layered depth, no dead holds, drifting frames, or repetitive slideshow transitions. Animate actual actions (click, type, confirm, connect). Keep key labels anchored.
+- Bring back The Clock (time lost to admin), The Phone (scattered messages to organized workflows), and progress dial (0–100%). Develop distinct palettes suited to projects; use SnapNest orange/navy as accents, not every background. Preserve original logo and authentic public portfolio evidence. Distinguish illustrative workflows, simulated commerce and proposed features from live capabilities.
+- Natural enthusiastic narration, original or licensed music, deliberate synchronized SFX; avoid ominous ambience and generic AI chimes. Review voice and pronunciation, don't claim Caribbean or Spanish coverage until verified. English and Venezuelan Spanish editions should localize every visible word and voice; never mix accidentally.
+- Full HD vertical 1080x1920 at 30 fps; safe margins, legible text, no clipping. Other ratios must be independently tested. Validate duration, streams, asset provenance, caption accuracy, synchronization, visual review at multiple timestamps and final CTA. No publication without review. References are inspiration, not assets to copy; use only authorized public media. No confidential application data.
