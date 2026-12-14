@@ -1,0 +1,2 @@
+import {mkdir,copyFile,writeFile} from 'node:fs/promises';import {plan} from './v7-plans.mjs';
+const campaign=process.env.CAMPAIGN||'clock';const scenes=plan(campaign);await mkdir('public',{recursive:true});await copyFile('../assets/snapnest-logo.png','public/logo.png');await copyFile('../assets/laundry-loop.webp','public/laundry-proof.webp');await writeFile('public/plan.json',JSON.stringify(scenes));await writeFile('public/v7-config.json',JSON.stringify({campaign,scenes}));

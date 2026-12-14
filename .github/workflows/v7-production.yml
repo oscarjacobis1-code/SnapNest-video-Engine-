@@ -1,0 +1,57 @@
+name: Render V7 Clock and Phone
+on:
+  push:
+    branches: [production/v7-clock-phone]
+    paths: ['v6/v7*', 'v6/motion.mjs', '.github/workflows/v7-production.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: v7-clock-phone
+  cancel-in-progress: true
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        campaign: [clock, phone]
+    defaults:
+      run:
+        working-directory: v6
+    env:
+      CAMPAIGN: ${{ matrix.campaign }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: npm install --no-audit --no-fund
+      - run: node --test storyboard.test.cjs v7.test.mjs
+      - run: |
+          npx playwright install --with-deps chromium
+          sudo apt-get update
+          sudo apt-get install -y espeak-ng ffmpeg
+      - run: node v7-prepare.mjs
+      - run: |
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install kokoro==0.9.4 soundfile numpy
+      - run: |
+          python voice.py --voice female
+          python v7-audio.py
+      - run: node v7-render.mjs
+      - name: Validate HD, duration and audio and extract review frames
+        run: |
+          file="out/snapnest-v7-$CAMPAIGN.mp4"
+          ffprobe -v error -show_streams -show_format -of json "$file" > out/ffprobe.json
+          python -c "import json,os; d=json.load(open('out/ffprobe.json')); v=next(s for s in d['streams'] if s['codec_type']=='video'); assert (v['width'],v['height'])==(1080,1920); assert any(s['codec_type']=='audio' for s in d['streams']); assert abs(float(d['format']['duration'])-({'clock':20,'phone':25}[os.environ['CAMPAIGN']]))<.25"
+          for t in 2 6 10 15 18; do ffmpeg -v error -ss "$t" -i "$file" -frames:v 1 "out/review-$t.jpg"; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: snapnest-v7-${{ matrix.campaign }}
+          path: v6/out/
+          retention-days: 90

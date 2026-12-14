@@ -1,0 +1,2 @@
+# V7 project cuts
+Isolated production branch, reusing the verified V6 Remotion, Kokoro, dependencies and approved public artwork. Clock 20 seconds; Phone 25 seconds. No private source/assets, no external footage. All example UI labeled illustrative; Laundry Loop screenshot is public portfolio evidence. Review before publishing. Original baseline unchanged. Reusable frame-based primitives and automated timing checks included. English only for first cuts; Spanish and additional compositions follow only after review.
