@@ -1,0 +1,89 @@
+name: Render SnapNest flagship 30 second review cut
+on:
+  push:
+    branches: ['render/flagship-30s-dec14']
+    paths: ['.github/workflows/marketing-flagship-30s.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: snapnest-marketing-flagship-30s-review
+  cancel-in-progress: true
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: marketing-render
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install render dependencies
+        run: npm install --no-audit --no-fund
+      - name: Apply isolated 30-second cut to existing engine
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import json
+          Path('flagship-plan.mjs').write_text("export const fps=30;\nexport const scenes=[{\"id\":\"hook\",\"seconds\":5,\"voice\":\"Still answering WhatsApp messages while your competitors are selling?\",\"speed\":1.04,\"caption\":\"Still answering messages while competitors are selling?\",\"headline\":\"Your competitors\\nare making money.\"},{\"id\":\"intro\",\"seconds\":2,\"voice\":\"Meet Snap Nest.\",\"speed\":1,\"caption\":\"Meet SnapNest.\",\"headline\":\"Let's change that.\"},{\"id\":\"laundry\",\"seconds\":5,\"voice\":\"Let customers order and track their laundry online.\",\"speed\":1.04,\"caption\":\"Online orders. Real-time order updates.\",\"query\":\"Best laundromat near me\",\"headline\":\"Less time answering.\\nMore time working.\"},{\"id\":\"rental\",\"seconds\":5,\"voice\":\"Make rental bookings easier, even after hours.\",\"speed\":1.04,\"caption\":\"Simplify bookings, day or night.\",\"query\":\"Car rentals in Guyana\",\"headline\":\"Open for business.\\nEven after hours.\"},{\"id\":\"fashion\",\"seconds\":4,\"voice\":\"Help shoppers discover and browse your products.\",\"speed\":1.04,\"caption\":\"Make shopping easier.\",\"query\":\"Fashion boutiques in Guyana\",\"headline\":\"Turn browsing\\ninto buying.\"},{\"id\":\"benefits\",\"seconds\":4,\"voice\":\"Save time. Create more opportunities to sell.\",\"speed\":1.04,\"caption\":\"Save time. Create opportunities.\",\"headline\":\"More time.\\nMore sales.\\nMore loyal customers.\"},{\"id\":\"close\",\"seconds\":5,\"voice\":\"Don't just go digital. Get ahead with Snap Nest.\",\"speed\":1.04,\"caption\":\"Talk to SnapNest about your next move.\",\"query\":\"SnapNest Digital Solutions\",\"headline\":\"Don't just go digital.\\nGet ahead.\"}];\nexport const totalFrames=scenes.reduce((n,s)=>n+s.seconds*fps,0);\nexport const duration=totalFrames/fps;\nexport const events=scenes.flatMap((s,i)=>{const start=scenes.slice(0,i).reduce((n,x)=>n+x.seconds,0);if(s.query)return [{time:start+.12,type:'typing',length:s.query.length},{time:start+1.4,type:'click'},{time:start+(s.id==='close'?2.45:Math.min(3.4,s.seconds-.4)),type:'confirm'}];if(s.id==='intro')return [{time:start+1.12,type:'click'}];if(s.id==='hook')return [0.28,.64,1.0].map(time=>({time,type:'notification'}));return [{time:start+.2,type:'confirm'}];});")
+          p=Path('flagship.test.mjs')
+          s=p.read_text().replace('45 seconds','30 seconds').replace('1350','900').replace('duration,45','duration,30')
+          p.write_text(s)
+          p=Path('flagship.jsx')
+          s=p.read_text()
+          s=s.replace("ease(f,5,40)","ease(f,4,35)")
+          s=s.replace("clicked=f>=50&&f<57,reveal=ease(f,52,69)","clicked=f>=42&&f<49,reveal=ease(f,44,56)")
+          s=s.replace("f<40&&Math.floor(f/4)","f<35&&Math.floor(f/4)")
+          s=s.replace("f>=40&&f<69&&<Cursor x={760-ease(f,40,50)*35} y={82+ease(f,40,50)*88}","f>=35&&f<56&&<Cursor x={760-ease(f,35,42)*35} y={82+ease(f,35,42)*88}")
+          s=s.replace("const p=ease(f,80,seconds*fps-20),step","const p=ease(f,52,seconds*fps-12),step")
+          s=s.replace("[15,45,82,100][step]+' 100'","Math.round(p*100)+' 100'")
+          s=s.replace("{[15,45,82,100][step]}%","{Math.round(p*100)}%")
+          s=s.replace("ease(f,54,73)","ease(f,46,58)")
+          s=s.replace("s.id==='laundry'&&f>150","s.id==='laundry'&&f>100")
+          s=s.replace("f<110?a.hero:a.detail","f<75?a.hero:a.detail")
+          s=s.replace("j*38,j*38+12","j*25,j*25+12")
+          s=s.replace("'translateY('+((1-ease(f,j*38,j*38+12))*50)","'translateY('+((1-ease(f,j*25,j*25+12))*50)")
+          p.write_text(s)
+          p=Path('flagship-render.mjs')
+          p.write_text(p.read_text().replace('snapnest-flagship-30s.mp4','snapnest-flagship-30s.mp4'))
+          PY
+      - name: Verify scene timing
+        run: node --test flagship.test.mjs
+      - name: Install browser and audio dependencies
+        run: |
+          npx playwright install --with-deps chromium
+          sudo apt-get update
+          sudo apt-get install -y espeak-ng ffmpeg
+      - name: Capture public website elements
+        run: node portfolio-capture.mjs
+      - name: Write voice script
+        run: node --input-type=module -e "import {scenes,events} from './flagship-plan.mjs';import {writeFileSync} from 'node:fs';writeFileSync('public/plan.json',JSON.stringify(scenes));writeFileSync('public/events.json',JSON.stringify(events))"
+      - name: Install neural voice engine
+        run: |
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install kokoro==0.9.4 soundfile numpy
+      - name: Generate narration and original music
+        run: |
+          python flagship-voice.py
+          python flagship-music.py
+      - name: Render 1080p film
+        run: node flagship-render.mjs
+      - name: Check encoded video and sound
+        run: |
+          ffprobe -v error -show_streams -show_format -of json out/snapnest-flagship-30s.mp4 > out/ffprobe.json
+          python -c "import json; d=json.load(open('out/ffprobe.json')); v=next(s for s in d['streams'] if s['codec_type']=='video'); assert (v['width'],v['height'])==(1080,1920); assert any(s['codec_type']=='audio' for s in d['streams']); assert 29.9 <= float(d['format']['duration']) <= 30.2"
+          ffmpeg -v error -ss 12 -i out/snapnest-flagship-30s.mp4 -frames:v 1 out/review-frame.jpg
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snapnest-flagship-30s
+          path: |
+            marketing-render/out/
+            marketing-render/public/manifest.json
+          retention-days: 7
