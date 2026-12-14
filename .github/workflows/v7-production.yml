@@ -44,6 +44,12 @@ jobs:
           python voice.py --voice female
           python v7-audio.py
       - run: node v7-render.mjs
+      - name: Normalize final mix for phone playback
+        run: |
+          file="out/snapnest-v7-$CAMPAIGN.mp4"
+          ffmpeg -v error -y -i "$file" -c:v copy -af loudnorm=I=-16:TP=-1.5:LRA=11 -c:a aac -b:a 192k -ar 48000 out/normalized.mp4
+          mv out/normalized.mp4 "$file"
+          ffmpeg -hide_banner -i "$file" -vn -af ebur128=peak=true -f null - 2> out/audio-loudness.txt
       - name: Validate HD, duration and audio and extract review frames
         run: |
           file="out/snapnest-v7-$CAMPAIGN.mp4"
