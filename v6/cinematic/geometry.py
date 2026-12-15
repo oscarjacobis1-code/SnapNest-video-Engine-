@@ -85,12 +85,30 @@ def storefront(obj, settings, palette):
         box("Side masonry wall",(x,.04,1.7),(.31,4.3,2.9),wall,obj)
         box("Facade column",(x,-2.15,1.74),(.4,.4,2.95),trim,obj)
     box("Flat roof",(0,.03,3.25),(7.5,4.85,.2),trim,obj)
+    box("Roof parapet front",(0,-2.28,3.42),(7.45,.19,.23),wall,obj)
+    box("Roof coping",(0,-2.28,3.56),(7.54,.25,.08),trim,obj)
+    for x in (-3.59,3.59):
+        box("Side roof parapet",(x,0,3.42),(.17,4.51,.22),wall,obj)
+    box("Rear roof parapet",(0,2.21,3.42),(7.1,.17,.22),wall,obj)
     box("Sign fascia",(0,-2.37,2.9),(7.24,.34,.59),accent,obj)
     text(settings.get("sign","STOREFRONT"),(0,-2.56,2.77),.32,ink,obj,True)
     box("Projecting canopy",(0,-2.53,2.51),(7.4,.9,.105),trim,obj)
     for x in (-2.7,-1.45,0,1.45,2.7):
         box("Window mullion",(x,-2.14,1.42),(.078,.09,2.2),trim,obj)
     box("Window base",(0,-2.14,.49),(6.75,.16,.36),wall,obj)
+    box("Canopy underside light",(0,-2.67,2.446),(6.64,.065,.025),warm,obj,.007)
+    box("Continuous transom",(0,-2.16,2.28),(6.76,.09,.085),trim,obj,.015)
+    for x in (-.54,.54):
+        box("Entry door upright",(x,-2.26,1.47),(.064,.1,1.93),trim,obj,.011)
+    box("Entry door top rail",(0,-2.25,2.39),(1.13,.10,.073),trim,obj,.01)
+    box("Threshold",(0,-2.37,.34),(1.3,.65,.08),material((.65,.63,.58)),obj,.012)
+    box("Entry handle",(.26,-2.29,1.31),(.048,.12,.32),material((.59,.61,.65),.88,.24),obj,.012)
+    for x in (-3.23,3.23):
+        box("Planter",(x,-2.71,.28),(.56,.4,.32),trim,obj,.04)
+        for k in range(5):
+            leaf=box("Planter foliage",(x+(k-2)*.072,-2.71,.52+k%2*.056),(.072,.18,.28),
+                material((.06,.21+.02*k,.115)),obj,.026)
+            leaf.rotation_euler.y=(k-2)*.24
     for x in (-2.75,-1.82,-.9,.9,1.82,2.75):
         if settings.get("category")=="laundromat":
             washer(obj,x,-.83,.73)
