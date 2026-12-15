@@ -1,0 +1,47 @@
+name: Cinematic 3D verification
+on:
+  push:
+    branches: [feature/cinematic-3d]
+  workflow_dispatch:
+    inputs:
+      scene:
+        description: Optional Laundry Loop scene ID. Blank renders all six review stills.
+        type: string
+      language:
+        type: choice
+        options: [en, es]
+        default: en
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test production compatibility and scene orchestration
+        run: |
+          node --test --test-reporter=tap marketing-render/*.test.mjs v6/*.test.mjs v6/*.test.cjs
+          python3 -m unittest discover -s v6/cinematic
+      - name: Render review stills on the hosted CPU
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          TARGET_SCENE: ${{ inputs.scene }}
+          LANGUAGE: ${{ inputs.language }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+          scene_args=()
+          if [[ -n "$TARGET_SCENE" ]]; then scene_args=(--scene "$TARGET_SCENE"); fi
+          python3 v6/cinematic/produce.py projects/laundry-nfc/project.json v6/out/cinematic \
+            --quality review --language "$LANGUAGE" --stills "${scene_args[@]}"
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          name: cinematic-review
+          path: v6/out/cinematic/
+          if-no-files-found: error
+          retention-days: 14
