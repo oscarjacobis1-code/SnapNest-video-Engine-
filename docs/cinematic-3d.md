@@ -27,8 +27,8 @@ pipeline's Kokoro, torch, numpy, soundfile and eSpeak dependencies. Spanish
 uses the existing Kokoro voice, whose Venezuelan pronunciation has not been
 validated. The default is silent. Outputs include MP4, one review frame per
 shot, scene-timed SRT and a wall-clock report. Each MP4 carries a concept
-disclosure. The workflow's hosted rendering is manual and currently limited
-to review stills.
+disclosure. CI renders one wallet still as a hosted smoke check when the development
+branch changes. Manual execution renders the selected scene or all review stills.
 
 ## Configuration and assets
 
