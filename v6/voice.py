@@ -5,11 +5,13 @@ import soundfile as sf
 from kokoro import KPipeline
 parser=argparse.ArgumentParser()
 parser.add_argument("--voice",choices=["female","male","bright"],default="female")
+parser.add_argument("--lang",choices=["en","es"],default="en")
 args=parser.parse_args()
 plan=json.loads(Path("public/plan.json").read_text())
 rate=24000
 voice={"female":"af_heart","male":"am_michael","bright":"af_bella"}[args.voice]
-pipeline=KPipeline(lang_code="a",repo_id="hexgrad/Kokoro-82M")
+if args.lang=="es": voice="ef_dora"
+pipeline=KPipeline(lang_code="e" if args.lang=="es" else "a",repo_id="hexgrad/Kokoro-82M")
 parts=[]
 for s in plan:
     generated=[np.asarray(audio,dtype=np.float32) for _,_,audio in pipeline(s["voice"],voice=voice,speed=float(s.get("speed",1.0)))]
