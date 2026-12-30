@@ -1,0 +1,42 @@
+{
+  "title": "Why the Moon changes shape",
+  "style": "premium",
+  "brand": {
+    "name": "FIELD NOTES · ASTRONOMY",
+    "palette": {"paper":"#F1EBDB","ink":"#152331","deep":"#101A2B","light":"#F6F2E9","accent":"#82D1C4"}
+  },
+  "sources": {
+    "nasa-phases": {"title":"NASA Science · Moon Phases","url":"https://science.nasa.gov/moon/moon-phases/"},
+    "moonrise": {"title":"NASA/Bill Dunford · Waxing Moon over the Wasatch Mountains","url":"https://assets.science.nasa.gov/content/dam/science/psd/lunar-science/2023/08/427_moonridge-800.jpg"}
+  },
+  "scenes": [
+    {
+      "headline":"Why the Moon changes shape",
+      "text":"A waxing Moon above Utah’s Wasatch Mountains.",
+      "visual":"photo",
+      "image":"moonrise.jpg",
+      "imageCredit":"Photograph: NASA/Bill Dunford",
+      "seconds":6,
+      "narration":"The Moon looks different through the month. What changes is our view.",
+      "sources":["nasa-phases","moonrise"]
+    },
+    {
+      "headline":"Half in sunlight",
+      "text":"As the Moon orbits Earth, we see different amounts of its sunlit side.",
+      "visual":"data",
+      "data":[{"label":"New Moon","value":"Little or none"},{"label":"Full Moon","value":"Nearly all"}],
+      "seconds":6,
+      "narration":"As the Moon orbits Earth, we see different amounts of its sunlit half.",
+      "sources":["nasa-phases"]
+    },
+    {
+      "headline":"A cycle of about 29.5 days",
+      "text":"Measured from one new Moon to the next.",
+      "visual":"clock",
+      "display":"29.5 days",
+      "seconds":6,
+      "narration":"From one new Moon to the next takes about twenty nine and a half days.",
+      "sources":["nasa-phases"]
+    }
+  ]
+}

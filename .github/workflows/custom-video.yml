@@ -1,0 +1,66 @@
+name: Render a custom video project
+
+on:
+  workflow_dispatch:
+    inputs:
+      project:
+        description: Project JSON path under projects/ on the selected ref
+        required: true
+        default: projects/moon-phases/project.json
+        type: string
+      quality:
+        description: Render quality
+        type: choice
+        options: [preview, production]
+        default: production
+      style:
+        description: Use the project's style or override it for this render
+        type: choice
+        options: [project, editorial, premium]
+        default: project
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      PROJECT_PATH: ${{ inputs.project }}
+      QUALITY: ${{ inputs.quality }}
+      STYLE_OVERRIDE: ${{ inputs.style }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install renderer
+        working-directory: v6
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          echo "CHROMIUM_PATH=$(node --input-type=module -e "import { chromium } from 'playwright'; console.log(chromium.executablePath());")" >> "$GITHUB_ENV"
+      - name: Run renderer and compatibility tests
+        working-directory: v6
+        run: node --test
+      - name: Render project
+        shell: bash
+        run: |
+          config=$(realpath -e -- "$PROJECT_PATH")
+          case "$config" in
+            "$GITHUB_WORKSPACE"/projects/*.json) ;;
+            *) echo "Select a JSON file under projects/."; exit 1 ;;
+          esac
+          style=()
+          if [[ "$STYLE_OVERRIDE" != project ]]; then style=("$STYLE_OVERRIDE"); fi
+          node v6/custom-render.mjs "$config" v6/out/custom "$QUALITY" "${style[@]}"
+      - name: Upload MP4, review frames and sources
+        uses: actions/upload-artifact@v4
+        with:
+          name: custom-video-${{ inputs.quality }}
+          path: v6/out/custom/
+          if-no-files-found: error
+          retention-days: 14
