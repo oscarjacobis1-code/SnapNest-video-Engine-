@@ -1,8 +1,5 @@
-name: Render SnapNest flagship 45 second commercial
+name: Legacy - Render SnapNest flagship 45 second commercial
 on:
-  push:
-    branches: [main]
-    paths: ['marketing-render/flagship*', '.github/workflows/marketing-flagship.yml']
   workflow_dispatch:
 permissions:
   contents: read

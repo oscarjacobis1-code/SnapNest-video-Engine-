@@ -1,0 +1,70 @@
+name: Render Laundry Loop premium product film
+on:
+  push:
+    branches: [production/laundry-premium]
+  workflow_dispatch:
+    inputs:
+      style:
+        description: Creative style
+        type: choice
+        options: [premium, editorial]
+        default: premium
+permissions:
+  contents: read
+concurrency:
+  group: laundry-premium
+  cancel-in-progress: true
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [en, es]
+    defaults:
+      run:
+        working-directory: v6
+    env:
+      STYLE_CUT: ${{ inputs.style || 'premium' }}
+      LANG_CUT: ${{ matrix.language }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: npm install --no-audit --no-fund
+      - run: node --test storyboard.test.cjs v7.test.mjs laundry.test.mjs laundry-styles.test.mjs
+      - run: |
+          npx playwright install --with-deps chromium
+          sudo apt-get update
+          sudo apt-get install -y espeak-ng ffmpeg
+      - name: Capture only public website (read-only)
+        run: node laundry-capture.mjs
+      - run: |
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install kokoro==0.9.4 soundfile numpy
+      - run: |
+          python voice.py --voice bright --lang "$LANG_CUT"
+          python v7-audio.py
+      - run: node v7-render.mjs
+      - name: Normalize audio and validate 30s Full HD
+        run: |
+          prefix=""; if [ "$STYLE_CUT" != "editorial" ]; then prefix="$STYLE_CUT-"; fi
+          file="out/snapnest-v7-laundry-$prefix$LANG_CUT.mp4"
+          ffmpeg -v error -y -i "$file" -c:v copy -af loudnorm=I=-16:TP=-1.5:LRA=11 -c:a aac -b:a 192k -ar 48000 -movflags +faststart out/normalized.mp4
+          mv out/normalized.mp4 "$file"
+          ffprobe -v error -show_streams -show_format -of json "$file" > out/ffprobe.json
+          python -c "import json; d=json.load(open('out/ffprobe.json')); v=next(s for s in d['streams'] if s['codec_type']=='video'); assert (v['width'],v['height'])==(1080,1920); assert any(s['codec_type']=='audio' for s in d['streams']); assert abs(float(d['format']['duration'])-30)<.25"
+          for t in 2 6 11 16 22 27; do ffmpeg -v error -ss "$t" -i "$file" -frames:v 1 "out/review-$t.jpg"; done
+          cp public/manifest.json out/
+          cp public/v7-config.json out/
+          printf '<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Laundry Loop review</title><style>body{background:#142c48;color:white;font:16px system-ui;text-align:center}video{max-width:95vw;max-height:80vh}</style><h1>Laundry Loop — review cut</h1><video controls playsinline src="%s"></video>' "$(basename "$file")" > out/preview.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: snapnest-laundry-${{ inputs.style || 'premium' }}-${{ matrix.language }}
+          path: v6/out/
+          retention-days: 90
